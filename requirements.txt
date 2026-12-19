@@ -19,6 +19,7 @@ pyyaml>=6.0
 watchdog
 googlemaps
 SQLAlchemy>=2.0
+psycopg[binary]
 psycopg2-binary
 redis>=5.0
 aiokafka>=0.11
