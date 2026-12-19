@@ -1,9 +1,11 @@
-# Render Blueprint for Travel-Made-Easy (Option 2: Distributed Backend + Workers)
+# Render Blueprint for Travel-Made-Easy (100% Free Tier)
 # Deploy at: https://dashboard.render.com/blueprints
 #
-# Note: For Kafka/Redpanda, create a free cluster on Redpanda Cloud or Upstash Kafka
-# and set KAFKA_BOOTSTRAP_SERVERS on the services below.
-# If left empty, the API automatically runs in-process async consumers.
+# Uses free Postgres + free Redis + free FastAPI web service.
+# When KAFKA_BOOTSTRAP_SERVERS is left blank, `tme-api` automatically runs
+# the async planner, notification, and analytics consumers in-process.
+# (To scale workers separately on paid plans later, add background workers
+# running `python -m backend.workers.planner_worker` and `notification_worker`.)
 
 databases:
   - name: tme-postgres
@@ -52,68 +54,6 @@ services:
       - key: OPENWEATHERMAP_API_KEY
         sync: false
       - key: EXCHANGE_RATE_API_KEY
-        sync: false
-      - key: SMTP_HOST
-        sync: false
-      - key: SMTP_PORT
-        value: "587"
-      - key: SMTP_USE_TLS
-        value: "true"
-      - key: SMTP_USERNAME
-        sync: false
-      - key: SMTP_PASSWORD
-        sync: false
-      - key: SMTP_FROM_EMAIL
-        sync: false
-
-  - type: worker
-    name: tme-planner-worker
-    runtime: docker
-    dockerfilePath: ./infra/Dockerfile
-    plan: starter
-    dockerCommand: python -m backend.workers.planner_worker
-    envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: tme-postgres
-          property: connectionString
-      - key: REDIS_URL
-        fromService:
-          type: redis
-          name: tme-redis
-          property: connectionString
-      - key: KAFKA_BOOTSTRAP_SERVERS
-        sync: false
-      - key: OPENAI_API_KEY
-        sync: false
-      - key: GROQ_API_KEY
-        sync: false
-      - key: GPLACES_API_KEY
-        sync: false
-      - key: TAVILY_API_KEY
-        sync: false
-      - key: OPENWEATHERMAP_API_KEY
-        sync: false
-      - key: EXCHANGE_RATE_API_KEY
-        sync: false
-
-  - type: worker
-    name: tme-notification-worker
-    runtime: docker
-    dockerfilePath: ./infra/Dockerfile
-    plan: starter
-    dockerCommand: python -m backend.workers.notification_worker
-    envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: tme-postgres
-          property: connectionString
-      - key: REDIS_URL
-        fromService:
-          type: redis
-          name: tme-redis
-          property: connectionString
-      - key: KAFKA_BOOTSTRAP_SERVERS
         sync: false
       - key: SMTP_HOST
         sync: false
