@@ -30,18 +30,9 @@ def get_travel_plan(question: str) -> str:
         # Build LangGraph
         graph = graph_builder()
 
-        # Input messages (LangGraph-compatible)
+        # Input messages (LangGraph-compatible); SYSTEM_PROMPT is prepended in GraphBuilder.agent_function
         messages = {
             "messages": [
-                {
-                    "role": "system",
-                    "content": (
-                        "You are an expert travel planner with access to tools. "
-                        "Use tools like `search_attractions`, `search_restaurants`, "
-                        "`search_activities`, and `search_transportation` whenever needed. "
-                        "Always prefer tool calls for external and factual information."
-                    ),
-                },
                 {
                     "role": "user",
                     "content": question,

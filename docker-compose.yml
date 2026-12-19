@@ -1,0 +1,208 @@
+services:
+  # ── Stateful Infrastructure ────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tme
+      POSTGRES_PASSWORD: tme_password
+      POSTGRES_DB: travel_made_easy
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tme -d travel_made_easy"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v24.2.4
+    command:
+      - redpanda start
+      - --overprovisioned
+      - --smp 1
+      - --memory 512M
+      - --reserve-memory 0M
+      - --node-id 0
+      - --check=false
+      - --kafka-addr PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr PLAINTEXT://redpanda:9092
+    ports:
+      - "9092:9092"
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redpanda-console:
+    image: docker.redpanda.com/redpandadata/console:v2.7.2
+    environment:
+      KAFKA_BROKERS: redpanda:9092
+    ports:
+      - "8080:8080"
+    depends_on:
+      - redpanda
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"  # Web UI to inspect sent notification emails
+      - "1025:1025"  # SMTP port
+
+  # ── Application Tier (Stateless & Horizontally Scalable) ───────────────────
+  api:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://tme:tme_password@postgres:5432/travel_made_easy
+      REDIS_URL: redis://redis:6379/0
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
+    deploy:
+      replicas: 2
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "8000:80"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api
+
+  planner-worker:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile
+    command: ["python", "-m", "backend.workers.planner_worker"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://tme:tme_password@postgres:5432/travel_made_easy
+      REDIS_URL: redis://redis:6379/0
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
+    deploy:
+      replicas: 2
+
+  notification-worker:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile
+    command: ["python", "-m", "backend.workers.notification_worker"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://tme:tme_password@postgres:5432/travel_made_easy
+      REDIS_URL: redis://redis:6379/0
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  analytics-worker:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile
+    command: ["python", "-m", "backend.workers.analytics_worker"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://tme:tme_password@postgres:5432/travel_made_easy
+      REDIS_URL: redis://redis:6379/0
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
+
+  trip-watcher:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile
+    command: ["python", "-m", "backend.workers.trip_watcher"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://tme:tme_password@postgres:5432/travel_made_easy
+      REDIS_URL: redis://redis:6379/0
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+      WATCHER_INTERVAL_SECONDS: "300"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile
+    command: ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    environment:
+      BACKEND_API_URL: http://nginx:80
+    ports:
+      - "8501:8501"
+    depends_on:
+      - nginx
+
+  # ── Observability ──────────────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - api
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    depends_on:
+      - prometheus
+
+volumes:
+  pgdata:

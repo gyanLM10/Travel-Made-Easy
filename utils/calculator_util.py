@@ -1,42 +1,41 @@
 class Calculator:
     @staticmethod
-    def multiply(a: int, b: int) -> int:
+    def multiply(a: float, b: float) -> float:
         """
-        Multiply two integers.
+        Multiply two numbers.
 
         Args:
-            a (int): The first integer.
-            b (int): The second integer.
+            a (float): The first number.
+            b (float): The second number.
 
         Returns:
-            int: The product of a and b.
+            float: The product of a and b.
         """
-        return a * b
+        return float(a) * float(b)
 
     @staticmethod
     def calculate_total(*x: float) -> float:
         """
-        Calculate sum of the given list of numbers
+        Calculate sum of the given numbers.
 
         Args:
-            x (list): List of floating numbers
+            x (float): Numbers to sum.
 
         Returns:
-            float: The sum of numbers in the list x
+            float: The sum of numbers in x.
         """
-        return sum(x)
+        return sum(float(val) for val in x)
 
+    @staticmethod
+    def calculate_daily_budget(total: float, days: int) -> float:
+        """
+        Calculate daily budget.
 
-@staticmethod
-def calculate_daily_budget(total: float, days: int) -> float:
-    """
-    Calculate daily budget
+        Args:
+            total (float): Total cost.
+            days (int): Total number of days.
 
-    Args:
-        total (float): Total cost.
-        days (int): Total number of days
-
-    Returns:
-        float: Expense for a single day
-    """
-    return total / days if days > 0 else 0
+        Returns:
+            float: Expense for a single day.
+        """
+        return float(total) / days if days > 0 else 0.0

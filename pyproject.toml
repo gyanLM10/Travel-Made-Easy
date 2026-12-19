@@ -1,7 +1,11 @@
 [project]
 name = "travel-made-easy-gyankrits"
-version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
+version = "0.2.0"
+description = "Event-driven, scalable AI Travel Planning Platform"
+readme = "readme.md"
 requires-python = ">=3.11"
 dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,129 @@
+# Render Blueprint for Travel-Made-Easy (Option 2: Distributed Backend + Workers)
+# Deploy at: https://dashboard.render.com/blueprints
+#
+# Note: For Kafka/Redpanda, create a free cluster on Redpanda Cloud or Upstash Kafka
+# and set KAFKA_BOOTSTRAP_SERVERS on the services below.
+# If left empty, the API automatically runs in-process async consumers.
+
+databases:
+  - name: tme-postgres
+    plan: free
+    databaseName: travel_made_easy
+    user: tme
+
+services:
+  - type: redis
+    name: tme-redis
+    plan: free
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
+
+  - type: web
+    name: tme-api
+    runtime: docker
+    dockerfilePath: ./infra/Dockerfile
+    plan: free
+    healthCheckPath: /health
+    dockerCommand: uvicorn backend.api.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tme-postgres
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: tme-redis
+          property: connectionString
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GPLACES_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: OPENWEATHERMAP_API_KEY
+        sync: false
+      - key: EXCHANGE_RATE_API_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USE_TLS
+        value: "true"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM_EMAIL
+        sync: false
+
+  - type: worker
+    name: tme-planner-worker
+    runtime: docker
+    dockerfilePath: ./infra/Dockerfile
+    plan: starter
+    dockerCommand: python -m backend.workers.planner_worker
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tme-postgres
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: tme-redis
+          property: connectionString
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GPLACES_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: OPENWEATHERMAP_API_KEY
+        sync: false
+      - key: EXCHANGE_RATE_API_KEY
+        sync: false
+
+  - type: worker
+    name: tme-notification-worker
+    runtime: docker
+    dockerfilePath: ./infra/Dockerfile
+    plan: starter
+    dockerCommand: python -m backend.workers.notification_worker
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tme-postgres
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: tme-redis
+          property: connectionString
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USE_TLS
+        value: "true"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM_EMAIL
+        sync: false
