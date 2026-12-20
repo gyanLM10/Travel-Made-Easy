@@ -5,7 +5,7 @@ import json
 import time
 import uuid
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, datetime, timezone
 from typing import AsyncIterator
 
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, Response, UploadFile, status
@@ -183,6 +183,51 @@ async def create_trip(
         cleaned_query = sanitize_travel_query(payload.query, max_length=settings.max_query_length)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+    # Edge cache short-circuit: serve warm Redis hits immediately to avoid
+    # head-of-line blocking behind long-running cold LLM jobs in the worker queue.
+    if not payload.force_refresh:
+        t_cache = time.perf_counter()
+        cached = await cache.get_json(cache.canonical_key("plan", cleaned_query))
+        if cached is not None:
+            validation = cached.get("validation") or {}
+            score = validation.get("confidence_score", -1)
+            trip = Trip(
+                user_id=payload.user_id,
+                query=cleaned_query,
+                destination=payload.destination,
+                days=payload.days,
+                status="COMPLETED",
+                markdown_plan=cached.get("plan"),
+                validation_report=validation,
+                confidence_score=score,
+                provider_used="cache",
+                cache_hit=True,
+                latency_ms=round((time.perf_counter() - t_cache) * 1000.0, 2),
+                completed_at=datetime.now(timezone.utc),
+            )
+            db.add(trip)
+            db.commit()
+            db.refresh(trip)
+
+            bus = get_event_bus()
+            await bus.publish(
+                settings.kafka_topic_trip_events,
+                EventEnvelope(
+                    event_type="trip.completed",
+                    correlation_id=correlation_id_ctx.get(),
+                    payload={
+                        "trip_id": trip.id,
+                        "user_id": trip.user_id,
+                        "query": trip.query,
+                        "confidence_score": score,
+                        "cache_hit": True,
+                        "summary": validation.get("summary", ""),
+                    },
+                ),
+                key=trip.id,
+            )
+            return trip
 
     trip = Trip(
         user_id=payload.user_id,

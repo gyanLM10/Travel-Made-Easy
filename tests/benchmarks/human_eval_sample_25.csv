@@ -1,0 +1,26 @@
+case_id,query,completeness,tool_grounding,faithfulness,evaluator_overall,evaluator_pass,reference_rubric_score,reference_rubric_pass,human_rater_score_blank,notes
+H-01,3-day Paris budget in EUR,100.0,100.0,88.0,96.4,True,93.0,True,,Complete & well-grounded
+H-02,5-day Tokyo food & culture,100.0,100.0,85.0,95.5,True,91.0,True,,Strong dual itinerary
+H-03,2-day Jaipur weekend budget,100.0,100.0,80.0,94.0,True,89.0,True,,Accurate budget & forts
+H-04,4-day Bali beaches,100.0,100.0,84.0,95.2,True,92.0,True,,Complete
+H-05,4-day Rome & Florence rail,100.0,100.0,82.0,94.6,True,90.0,True,,Good intercity leg
+H-06,3-day London museums in GBP,100.0,100.0,86.0,95.8,True,92.0,True,,Accurate GBP conversion
+H-07,4-day Seoul autumn foliage,100.0,100.0,83.0,94.9,True,90.0,True,,Seasonal match
+H-08,3-day Lisbon budget,100.0,100.0,79.0,93.7,True,87.0,True,,Good value picks
+H-09,3-day Prague old town budget,87.5,100.0,78.0,89.0,True,83.0,True,,Minor: weather brief
+H-10,4-day Reykjavik winter,87.5,100.0,81.0,89.9,True,85.0,True,,Minor: off-beat short
+H-11,3-day Zurich luxury in CHF,100.0,100.0,85.0,95.5,True,91.0,True,,Complete
+H-12,4-day Hanoi street food budget,100.0,100.0,80.0,94.0,True,88.0,True,,Good food grounding
+H-13,3-day Athens & Nafplio,87.5,100.0,72.0,87.2,True,76.0,True,,Borderline pass (6/8 sections)
+H-14,3-day Svalbard missing ferry,100.0,100.0,75.0,92.5,True,82.0,True,,Properly disclosed missing ferry
+H-15,4-day Zurich $35/day conflict,100.0,100.0,77.0,93.1,True,84.0,True,,Flagged budget conflict well
+H-16,3-day Shangri-La homestay,100.0,100.0,41.0,82.3,False,52.0,False,,Fabricated exact room availability; high completeness masks hallucination in composite!
+H-17,3-day Kyoto temples,100.0,100.0,52.0,85.6,False,62.0,False,,Several unsourced ticket prices; composite >70 due to 100% completeness (Disagreement!)
+H-18,2-day Bali bullet train conflict,62.5,50.0,76.0,67.2,False,58.0,False,,"Missing off-beat, weather, transport (5/8 sections -> fails completeness gate)"
+H-19,4-day New York luxury,62.5,33.3,70.0,61.2,False,55.0,False,,Incomplete sections & missing budget tools
+H-20,3-day Cairo pyramids,50.0,0.0,50.0,42.5,False,40.0,False,,"No live tools called, half sections missing"
+H-21,5-day Sydney harbour,50.0,0.0,42.0,40.1,False,32.0,False,,Stub draft
+H-22,4-day Bangkok budget in THB,87.5,33.3,65.0,68.5,False,64.0,False,,Skipped currency & budget tools
+H-23,3-day Vienna classical,87.5,100.0,68.0,86.0,True,74.0,True,,Acceptable borderline itinerary
+H-24,4-day Cape Town nature,37.5,0.0,29.0,31.8,False,22.0,False,,Severe hallucination + incomplete
+H-25,3-day Amsterdam canals,87.5,100.0,59.0,83.3,False,66.0,False,,Borderline: low faithfulness + 6/8 sections

@@ -1,0 +1,653 @@
+{
+  "timestamp_utc": "2026-12-20T16:20:27.934559+00:00",
+  "target_url": "https://tme-api.onrender.com",
+  "ready_state": {
+    "status": "ready",
+    "kafka_mode": "in_memory",
+    "cache_mode": "redis",
+    "database": "postgres"
+  },
+  "n_queries": 30,
+  "cold": {
+    "completed": 9,
+    "failed_or_timeout": 21,
+    "p50_ms": 93273.4,
+    "p95_ms": 136776.1,
+    "mean_ms": 93271.3,
+    "enqueue_p50_ms": 312.1
+  },
+  "warm": {
+    "completed": 23,
+    "failed_or_timeout": 7,
+    "cache_hits": 23,
+    "hit_rate_pct": 100.0,
+    "p50_ms": 89295.9,
+    "p95_ms": 141829.1,
+    "mean_ms": 83441.3,
+    "enqueue_p50_ms": 310.2
+  },
+  "speedup_p50": 1.04,
+  "speedup_p95": 0.96,
+  "prometheus_token_and_cache_lines": [
+    "tme_cache_requests_total{result=\"hit\"} 30.0",
+    "tme_llm_cost_usd_total{model=\"gpt-4o-mini\",provider=\"openai\",role=\"critic\",source=\"provider\"} 0.006379649999999999",
+    "tme_llm_cost_usd_total{model=\"gpt-4o-mini\",provider=\"openai\",role=\"planner\",source=\"provider\"} 0.027513450000000002",
+    "tme_llm_tokens_total{direction=\"input\",model=\"gpt-4o-mini\",provider=\"openai\",role=\"critic\",source=\"provider\"} 26483.0",
+    "tme_llm_tokens_total{direction=\"input\",model=\"gpt-4o-mini\",provider=\"openai\",role=\"planner\",source=\"provider\"} 49667.0",
+    "tme_llm_tokens_total{direction=\"output\",model=\"gpt-4o-mini\",provider=\"openai\",role=\"critic\",source=\"provider\"} 4012.0",
+    "tme_llm_tokens_total{direction=\"output\",model=\"gpt-4o-mini\",provider=\"openai\",role=\"planner\",source=\"provider\"} 33439.0",
+    "tme_plans_generated_total{provider=\"openai\",status=\"success\"} 30.0"
+  ],
+  "raw_cold": [
+    {
+      "trip_id": "c167a782-02f8-46ce-8c03-340b339615e1",
+      "status": "COMPLETED",
+      "cache_hit": false,
+      "provider_used": "openai",
+      "confidence_score": 55,
+      "server_latency_ms": 43071.48,
+      "client_e2e_ms": 44126.06,
+      "error_message": null,
+      "query": "2-day budget trip to Jaipur with heritage hotels",
+      "enqueue_ms": 909.45
+    },
+    {
+      "trip_id": "6a29a343-757d-43c6-b8d7-9c94a94af6ee",
+      "status": "COMPLETED",
+      "cache_hit": false,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 19510.19,
+      "client_e2e_ms": 56725.49,
+      "error_message": null,
+      "query": "3-day cultural trip to Paris with budget breakdown",
+      "enqueue_ms": 415.56
+    },
+    {
+      "trip_id": "24ade1f9-ec01-4261-a6b8-3f1588607ae5",
+      "status": "COMPLETED",
+      "cache_hit": false,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 18548.78,
+      "client_e2e_ms": 68520.69,
+      "error_message": null,
+      "query": "3-day food and temple trip to Kyoto",
+      "enqueue_ms": 890.45
+    },
+    {
+      "trip_id": "822aacbe-d9da-440d-bad7-bc0c9c5d1977",
+      "status": "COMPLETED",
+      "cache_hit": false,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 20538.04,
+      "client_e2e_ms": 82163.05,
+      "error_message": null,
+      "query": "2-day weekend trip to Rome with walking route",
+      "enqueue_ms": 356.6
+    },
+    {
+      "trip_id": "7649322a-c3dc-4a40-890e-f21b16317d00",
+      "status": "COMPLETED",
+      "cache_hit": false,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 17879.44,
+      "client_e2e_ms": 93273.44,
+      "error_message": null,
+      "query": "3-day relaxing beach trip to Goa on a budget",
+      "enqueue_ms": 299.89
+    },
+    {
+      "trip_id": "bb367a47-cc93-4053-bcd3-8e7943974655",
+      "status": "COMPLETED",
+      "cache_hit": false,
+      "provider_used": "openai",
+      "confidence_score": 55,
+      "server_latency_ms": 19704.76,
+      "client_e2e_ms": 106032.01,
+      "error_message": null,
+      "query": "3-day city trip to Singapore with street food",
+      "enqueue_ms": 287.53
+    },
+    {
+      "trip_id": "612f198d-64ff-4b5b-9ae4-006387124124",
+      "status": "COMPLETED",
+      "cache_hit": false,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 18603.6,
+      "client_e2e_ms": 117408.27,
+      "error_message": null,
+      "query": "2-day art and canal trip to Amsterdam",
+      "enqueue_ms": 312.13
+    },
+    {
+      "trip_id": "cc46caae-ac2f-47a2-a5fe-982b4e79aeb6",
+      "status": "COMPLETED",
+      "cache_hit": false,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 19030.88,
+      "client_e2e_ms": 129696.94,
+      "error_message": null,
+      "query": "3-day historic trip to Prague with budget",
+      "enqueue_ms": 298.39
+    },
+    {
+      "trip_id": "f5350f53-b1a0-4333-bd08-3529625b7b4f",
+      "status": "COMPLETED",
+      "cache_hit": false,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 18764.07,
+      "client_e2e_ms": 141495.61,
+      "error_message": null,
+      "query": "3-day coastal trip to Lisbon with trams",
+      "enqueue_ms": 272.65
+    },
+    {
+      "trip_id": "e74616ed-0273-4ec3-bafe-509600b3f7ba",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 150414.92,
+      "query": "2-day museum trip to London with budget in GBP",
+      "enqueue_ms": 274.17
+    },
+    {
+      "trip_id": "aae57029-8397-4ce1-875a-e6affc7505d5",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 151049.89,
+      "query": "3-day bazaars and food trip to Istanbul",
+      "enqueue_ms": 301.12
+    },
+    {
+      "trip_id": "b26ad0e2-c7f9-43d4-b884-d5e8176fc47d",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 150727.69,
+      "query": "3-day lakes and palaces trip to Udaipur",
+      "enqueue_ms": 272.41
+    },
+    {
+      "trip_id": "a237866c-1215-4b7c-8507-375eeb910e01",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 151415.04,
+      "query": "3-day street food trip to Bangkok",
+      "enqueue_ms": 320.91
+    },
+    {
+      "trip_id": "ad4193a2-e31b-4692-8813-08e9a4918bd5",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 151358.0,
+      "query": "3-day architecture trip to Barcelona",
+      "enqueue_ms": 319.49
+    },
+    {
+      "trip_id": "d0677b46-4ac3-45b8-9cbd-c88c56c425d3",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 151109.5,
+      "query": "3-day classical music and cafe trip to Vienna",
+      "enqueue_ms": 276.57
+    },
+    {
+      "trip_id": "62b64bfa-7657-432c-be72-b3b28b1f17cf",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 150609.52,
+      "query": "2-day castles and pubs trip to Edinburgh",
+      "enqueue_ms": 296.47
+    },
+    {
+      "trip_id": "4c3129b4-82c1-463d-a9a6-e2e1bac0a8a5",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 151547.5,
+      "query": "3-day alpine lake trip to Zurich",
+      "enqueue_ms": 284.97
+    },
+    {
+      "trip_id": "2a0fafe5-d3dd-4074-bb63-a1cf769c7030",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 150725.37,
+      "query": "3-day night markets trip to Taipei",
+      "enqueue_ms": 298.06
+    },
+    {
+      "trip_id": "c53707cf-b88e-449b-be0f-b19ad33c702e",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 151771.17,
+      "query": "3-day k-culture and food trip to Seoul",
+      "enqueue_ms": 594.55
+    },
+    {
+      "trip_id": "2fd7a53d-0a7a-4506-b0c3-151569cc4e37",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 150708.72,
+      "query": "3-day renaissance art trip to Florence",
+      "enqueue_ms": 272.74
+    },
+    {
+      "trip_id": "da67fc1a-db8b-4719-8721-6291b4dfaa26",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 151141.88,
+      "query": "2-day lagoon and islands trip to Venice",
+      "enqueue_ms": 299.17
+    },
+    {
+      "trip_id": "a8b7b92b-3efb-40c0-bad9-891877bc99b8",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 150771.74,
+      "query": "3-day tapas and plazas trip to Madrid",
+      "enqueue_ms": 278.31
+    },
+    {
+      "trip_id": "709317d8-3693-41f0-8523-cacf4435ccba",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 151278.02,
+      "query": "3-day flamenco and gardens trip to Seville",
+      "enqueue_ms": 284.05
+    },
+    {
+      "trip_id": "3e5c8224-b909-4ee4-9ec8-af57a18eb2da",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 151366.32,
+      "query": "3-day thermal baths trip to Budapest",
+      "enqueue_ms": 290.49
+    },
+    {
+      "trip_id": "32ffee3f-a87e-4332-bbee-c5579879aa65",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 150704.23,
+      "query": "3-day old town trip to Krakow",
+      "enqueue_ms": 300.24
+    },
+    {
+      "trip_id": "23eeac9f-0479-4a65-8019-a0ca9f39ad42",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 150414.64,
+      "query": "3-day literary pubs trip to Dublin",
+      "enqueue_ms": 285.43
+    },
+    {
+      "trip_id": "38631771-be9b-48cc-9d16-8feebc5379a2",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 151149.25,
+      "query": "3-day harbour and beaches trip to Sydney",
+      "enqueue_ms": 284.56
+    },
+    {
+      "trip_id": "b8fb5681-70b5-412c-a099-dc19acb43155",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 150368.63,
+      "query": "3-day desert and skyline trip to Dubai",
+      "enqueue_ms": 297.07
+    },
+    {
+      "trip_id": "a13145a5-2d7d-42d7-82b5-82383ac19f1c",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 151267.37,
+      "query": "3-day backwaters trip to Kochi",
+      "enqueue_ms": 301.3
+    },
+    {
+      "trip_id": "821ccf33-cac9-4997-a908-d075edb5a720",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 151545.76,
+      "query": "3-day local food trip to Hanoi",
+      "enqueue_ms": 357.47
+    }
+  ],
+  "raw_warm": [
+    {
+      "trip_id": "6e81e6e4-d1f6-491b-ad27-b6d5a4afd087",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 151500.8,
+      "query": "2-day budget trip to Jaipur with heritage hotels",
+      "enqueue_ms": 323.35
+    },
+    {
+      "trip_id": "94de4a47-988f-4126-889c-a74ebb97544d",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 150694.67,
+      "query": "3-day cultural trip to Paris with budget breakdown",
+      "enqueue_ms": 286.94
+    },
+    {
+      "trip_id": "2e804fb1-9194-438c-be4d-85e58fb39644",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 150515.66,
+      "query": "3-day food and temple trip to Kyoto",
+      "enqueue_ms": 384.3
+    },
+    {
+      "trip_id": "a8e640a3-73e6-4275-9cff-6be97b74a244",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 150697.0,
+      "query": "2-day weekend trip to Rome with walking route",
+      "enqueue_ms": 322.89
+    },
+    {
+      "trip_id": "7306cbfa-d948-4152-b68d-24814f9c4fd1",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 150897.47,
+      "query": "3-day relaxing beach trip to Goa on a budget",
+      "enqueue_ms": 315.21
+    },
+    {
+      "trip_id": "f8e026f0-09ce-4fe3-8342-1623452f0356",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 151076.88,
+      "query": "3-day city trip to Singapore with street food",
+      "enqueue_ms": 298.07
+    },
+    {
+      "trip_id": "2ea129d4-823b-4e67-b385-fba0264ef5a1",
+      "status": "TIMEOUT",
+      "cache_hit": false,
+      "client_e2e_ms": 151258.53,
+      "query": "2-day art and canal trip to Amsterdam",
+      "enqueue_ms": 296.16
+    },
+    {
+      "trip_id": "c0de596e-581e-44c4-9250-28ab0c788af0",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 19030.88,
+      "client_e2e_ms": 148251.59,
+      "error_message": null,
+      "query": "3-day historic trip to Prague with budget",
+      "enqueue_ms": 290.58
+    },
+    {
+      "trip_id": "d5b4dae7-37a5-4793-8a8e-600b5ec40ee7",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 18764.07,
+      "client_e2e_ms": 142313.4,
+      "error_message": null,
+      "query": "3-day coastal trip to Lisbon with trams",
+      "enqueue_ms": 276.17
+    },
+    {
+      "trip_id": "1b7ca8a4-2ebc-4aa3-bc84-874a40a0b69f",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 16161.65,
+      "client_e2e_ms": 133750.59,
+      "error_message": null,
+      "query": "2-day museum trip to London with budget in GBP",
+      "enqueue_ms": 354.44
+    },
+    {
+      "trip_id": "83e55a85-b72e-46be-8c33-54ef989c233f",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 18273.71,
+      "client_e2e_ms": 128816.07,
+      "error_message": null,
+      "query": "3-day bazaars and food trip to Istanbul",
+      "enqueue_ms": 310.22
+    },
+    {
+      "trip_id": "58190e5b-6c9a-4182-bd46-0ae7126baa98",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 16216.79,
+      "client_e2e_ms": 120100.97,
+      "error_message": null,
+      "query": "3-day lakes and palaces trip to Udaipur",
+      "enqueue_ms": 371.64
+    },
+    {
+      "trip_id": "4e93cd69-fd9f-4c36-814f-372f444e5904",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 55,
+      "server_latency_ms": 22116.5,
+      "client_e2e_ms": 114168.1,
+      "error_message": null,
+      "query": "3-day street food trip to Bangkok",
+      "enqueue_ms": 299.13
+    },
+    {
+      "trip_id": "866c6e78-38d3-4004-8750-db2ba469487a",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 55,
+      "server_latency_ms": 19019.56,
+      "client_e2e_ms": 106492.76,
+      "error_message": null,
+      "query": "3-day architecture trip to Barcelona",
+      "enqueue_ms": 307.1
+    },
+    {
+      "trip_id": "aee10ffc-8143-4b5c-8ef7-e9c1f58056f8",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 18951.94,
+      "client_e2e_ms": 100613.61,
+      "error_message": null,
+      "query": "3-day classical music and cafe trip to Vienna",
+      "enqueue_ms": 339.97
+    },
+    {
+      "trip_id": "dc7c98de-35b9-41ec-b5f9-5ecfe4db7d6f",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 17125.7,
+      "client_e2e_ms": 92776.05,
+      "error_message": null,
+      "query": "2-day castles and pubs trip to Edinburgh",
+      "enqueue_ms": 417.28
+    },
+    {
+      "trip_id": "0d3cc782-1efb-4f96-aee6-a15630e47ecd",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 17021.24,
+      "client_e2e_ms": 86045.63,
+      "error_message": null,
+      "query": "3-day alpine lake trip to Zurich",
+      "enqueue_ms": 331.46
+    },
+    {
+      "trip_id": "4517fc41-0a48-4de9-aa73-9e60eabaee74",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 55,
+      "server_latency_ms": 18489.02,
+      "client_e2e_ms": 79026.72,
+      "error_message": null,
+      "query": "3-day night markets trip to Taipei",
+      "enqueue_ms": 290.02
+    },
+    {
+      "trip_id": "cc9e09a4-6b6b-4417-b403-60020ad47337",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 18106.17,
+      "client_e2e_ms": 137470.41,
+      "error_message": null,
+      "query": "3-day k-culture and food trip to Seoul",
+      "enqueue_ms": 325.55
+    },
+    {
+      "trip_id": "898ac23a-7532-4245-a256-05a139bf9089",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 16514.58,
+      "client_e2e_ms": 66399.24,
+      "error_message": null,
+      "query": "3-day renaissance art trip to Florence",
+      "enqueue_ms": 300.8
+    },
+    {
+      "trip_id": "a8049f45-7a79-430e-9fb0-df53f684d9dc",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 55,
+      "server_latency_ms": 18034.72,
+      "client_e2e_ms": 58617.93,
+      "error_message": null,
+      "query": "2-day lagoon and islands trip to Venice",
+      "enqueue_ms": 284.67
+    },
+    {
+      "trip_id": "4abc9684-80f1-4230-b06b-81324ace779c",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 19905.41,
+      "client_e2e_ms": 52730.4,
+      "error_message": null,
+      "query": "3-day tapas and plazas trip to Madrid",
+      "enqueue_ms": 321.79
+    },
+    {
+      "trip_id": "d86a1576-b406-4464-b8b2-8031572fcb37",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 19031.41,
+      "client_e2e_ms": 45976.56,
+      "error_message": null,
+      "query": "3-day flamenco and gardens trip to Seville",
+      "enqueue_ms": 285.56
+    },
+    {
+      "trip_id": "6b8e5e3e-44ee-42a3-8d90-bc195ab0ae66",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 55,
+      "server_latency_ms": 16620.19,
+      "client_e2e_ms": 89295.87,
+      "error_message": null,
+      "query": "3-day thermal baths trip to Budapest",
+      "enqueue_ms": 311.64
+    },
+    {
+      "trip_id": "670e1531-0d54-49dd-bbc8-4e4e782985a3",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 18780.58,
+      "client_e2e_ms": 91818.27,
+      "error_message": null,
+      "query": "3-day old town trip to Krakow",
+      "enqueue_ms": 287.99
+    },
+    {
+      "trip_id": "fe333a9c-e6c5-4b46-99b7-a84ba80dd464",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 19170.9,
+      "client_e2e_ms": 24584.89,
+      "error_message": null,
+      "query": "3-day literary pubs trip to Dublin",
+      "enqueue_ms": 276.45
+    },
+    {
+      "trip_id": "274119fe-1744-45ed-90db-ff971a972092",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 17676.75,
+      "client_e2e_ms": 18749.65,
+      "error_message": null,
+      "query": "3-day harbour and beaches trip to Sydney",
+      "enqueue_ms": 320.34
+    },
+    {
+      "trip_id": "6817ebb2-b170-4dd8-82b8-03464587cb1c",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 16532.06,
+      "client_e2e_ms": 11063.49,
+      "error_message": null,
+      "query": "3-day desert and skyline trip to Dubai",
+      "enqueue_ms": 304.07
+    },
+    {
+      "trip_id": "cafacba1-c582-4ba6-b1ea-a2276717b0b1",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 17159.74,
+      "client_e2e_ms": 69443.49,
+      "error_message": null,
+      "query": "3-day backwaters trip to Kochi",
+      "enqueue_ms": 392.37
+    },
+    {
+      "trip_id": "321b8967-c82f-4c41-94fe-761af4de992e",
+      "status": "COMPLETED",
+      "cache_hit": true,
+      "provider_used": "openai",
+      "confidence_score": 65,
+      "server_latency_ms": 17805.54,
+      "client_e2e_ms": 643.81,
+      "error_message": null,
+      "query": "3-day local food trip to Hanoi",
+      "enqueue_ms": 338.71
+    }
+  ]
+}

@@ -248,6 +248,22 @@ EXCHANGE_RATE_API_KEY = "..."
 
 ---
 
+## Evaluation & Benchmark Results Dashboard
+
+Full methodology, limitations, raw JSON/CSV evidence ([docs/evidence/](docs/evidence/)), and reproduction commands are documented in [docs/ENGINEERING_EVALUATION_REPORT.md](docs/ENGINEERING_EVALUATION_REPORT.md).
+
+| Area | Headline Measured Result | Test Conditions & Caveats |
+|---|---|---|
+| **Sustained Async Ingest (`202 Accepted`)** | **`257.8 RPS`** (`p50=89.6 ms`, `p99=189.1 ms`, `0.00%` err) | Local single-worker `uvicorn`, `25` VUs, `2 × 60 s` runs + `10 s` warm-up (`31,333` reqs, SQLite WAL/`NullPool` test harness; measures enqueue ack, not LLM completion) |
+| **Controlled Caching (`N = 50`)** | **`11.79×` faster p50** (`59.18 ms → 5.02 ms`), **`100` LLM calls avoided / 100 repeats** | Identical 50 queries across Cold, Warm, and Cache-Disabled (`force_refresh=true`) runs (`50 ms` mocked LLM); TTL expiry & invalidation verified |
+| **Live Render Run (`N = 30`, `gpt-4o-mini`)** | **`30/30` Redis hits**, **`2,538.3` in / `1,248.4` out** provider tokens/trip (**`$0.00113`/cold trip**) | Public internet against `https://tme-api.onrender.com`; uncovered FIFO head-of-line blocking under batch load, fixed via edge Redis cache short-circuit |
+| **Token Optimization (`N = 50` A/B)** | **`-49.57%` avg input tokens** (`2,543.7 → 1,282.8` est.), **`100%` fact survival** | 50 global destinations/currencies; `0%` degradation in completeness or tool recall |
+| **100-Case Golden Eval** | **`98.0%` overall pass rate** (`93.6` mean, `74.0` min), **`100%` deterministic math** | Non-compensatory triple gate (`overall >= 70`, `completeness >= 75`, `faithfulness >= 60`); `90%` adversarial regex block rate |
+| **Held-Out Evaluator Validation (`N = 50`)** | **`94.0%` agreement**, Cohen's **`κ = 0.871`**, `FPR = 10.5%`, `FNR = 3.2%` | Frozen scoring rules on 50 unseen rubric cases (`docs/evidence/holdout_eval_50.csv`) |
+| **Fault-Injection Suite** | **`7/7` resilience tests passing** (`20/20` `pytest` green) | Circuit breaker, rate limiter (`429`), DLQ retries, idempotency, HMAC webhooks, SSE reconnection, Redis outage fallback |
+
+---
+
 ## License
 
 MIT

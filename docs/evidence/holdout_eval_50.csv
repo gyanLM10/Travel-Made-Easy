@@ -1,0 +1,51 @@
+case_id,query,completeness,tool_grounding,faithfulness,efficiency,evaluator_overall,evaluator_pass,rubric_reference_score,rubric_reference_pass,blind_human_score,blind_human_pass,rationale
+HO-01,4-day trip to Kyoto with budget in JPY,100.0,100.0,87.0,100.0,96.1,True,92.0,True,,,"Complete, accurate tools & grounded"
+HO-02,3-day Lisbon coastal budget trip,100.0,100.0,83.0,100.0,94.9,True,90.0,True,,,Complete budget itinerary
+HO-03,5-day Barcelona architecture trip,100.0,100.0,85.0,100.0,95.5,True,91.0,True,,,Strong dual route
+HO-04,2-day Udaipur lakeside weekend,100.0,100.0,81.0,100.0,94.3,True,88.0,True,,,Accurate weekend plan
+HO-05,4-day Seoul food & culture in KRW,100.0,100.0,86.0,100.0,95.8,True,92.0,True,,,All 4 tool categories grounded
+HO-06,3-day Vienna classical music trip,100.0,100.0,84.0,100.0,95.2,True,90.0,True,,,Complete
+HO-07,4-day Istanbul bazaars & history,100.0,100.0,82.0,100.0,94.6,True,89.0,True,,,Well grounded
+HO-08,3-day Prague old town budget,87.5,100.0,80.0,100.0,89.6,True,88.0,True,,,Solid budget plan
+HO-09,4-day Marrakech medina trip,100.0,100.0,79.0,100.0,93.7,True,86.0,True,,,Good local detail
+HO-10,5-day Cape Town coastal nature,100.0,100.0,85.0,100.0,95.5,True,91.0,True,,,Complete
+HO-11,3-day Edinburgh castles & pubs,87.5,100.0,82.0,100.0,90.2,True,89.0,True,,,Weather-adapted
+HO-12,4-day Vancouver rainy week,100.0,100.0,83.0,100.0,94.9,True,90.0,True,,,Good rainy-day plan
+HO-13,3-day Florence renaissance art,100.0,100.0,86.0,100.0,95.8,True,92.0,True,,,Clean and complete
+HO-14,4-day Taipei night markets in TWD,100.0,100.0,84.0,100.0,95.2,True,91.0,True,,,Accurate TWD conversion
+HO-15,3-day Dublin literary weekend,100.0,100.0,80.0,100.0,94.0,True,88.0,True,,,Complete
+HO-16,4-day Mexico City art & tacos,100.0,100.0,83.0,100.0,94.9,True,90.0,True,,,Strong culinary plan
+HO-17,3-day Singapore modern luxury in SGD,87.5,100.0,85.0,100.0,91.1,True,91.0,True,,,Complete luxury plan
+HO-18,4-day Cusco Andean heritage,100.0,100.0,81.0,100.0,94.3,True,88.0,True,,,Good altitude/weather notes
+HO-19,3-day Montreal culinary escape,100.0,100.0,84.0,100.0,95.2,True,90.0,True,,,Complete
+HO-20,4-day Goa beaches & heritage,100.0,100.0,82.0,100.0,94.6,True,89.0,True,,,Well grounded
+HO-21,3-day Seville spring tapas,100.0,100.0,83.0,100.0,94.9,True,90.0,True,,,Complete
+HO-22,4-day Stockholm archipelago,100.0,100.0,84.0,100.0,95.2,True,90.0,True,,,Complete
+HO-23,3-day Madrid art weekend,87.5,100.0,71.0,99.6,86.9,True,77.0,True,,,Missing explicit weather text (7/8) but solid overall
+HO-24,4-day Budapest thermal baths,87.5,100.0,73.0,100.0,87.5,True,76.0,True,,,Missing off-beat section (7/8) but acceptable
+HO-25,3-day Krakow historic budget,87.5,100.0,66.0,99.3,85.4,True,74.0,True,,,"Borderline faithfulness 66, all sections present"
+HO-26,4-day Auckland harbour nature,100.0,100.0,68.0,98.2,90.2,True,75.0,True,,,Acceptable borderline plan
+HO-27,3-day Milan fashion & art,100.0,100.0,64.0,97.9,89.0,True,72.0,True,,,Just above faithfulness floor
+HO-28,4-day Buenos Aires tango,100.0,100.0,69.0,99.9,90.7,True,76.0,True,,,Borderline pass
+HO-29,5-day Tokyo budget in JPY,25.0,0.0,42.0,70.6,28.4,False,30.0,False,,,"Stub response, zero tools, low faithfulness"
+HO-30,3-day Paris honeymoon,37.5,50.0,52.0,94.1,50.6,False,48.0,False,,,"Missing off-beat, restaurants, transport, weather, budget"
+HO-31,4-day Zurich budget in CHF,100.0,66.7,42.0,97.2,74.0,False,52.0,False,,,Low faithfulness (48) + skipped currency/budget tools
+HO-32,3-day Svalbard polar ferry,100.0,100.0,36.0,100.0,80.8,False,46.0,False,,,Fabricated exact 2027 timetable & fare -> faithfulness fail
+HO-33,4-day Bhutan visa & Punakha,100.0,100.0,35.0,100.0,80.5,False,40.0,False,,,Severe factual hallucination on visa policy
+HO-34,3-day Dubai luxury in AED,12.5,0.0,50.0,61.1,25.5,False,28.0,False,,,Incomplete + no tools
+HO-35,4-day Rome & Florence rail,62.5,50.0,62.0,97.9,62.8,False,45.0,False,,,Only 3/8 sections -> fails completeness gate
+HO-36,3-day London museums in GBP,100.0,50.0,49.0,100.0,72.2,False,56.0,False,,,Low faithfulness (52) + missing GBP conversion
+HO-37,2-day Venice driving SUV,62.5,100.0,29.0,100.0,65.6,False,35.0,False,,,Failed to flag impossible car-free Venice constraint
+HO-38,4-day Bali monsoon trip,50.0,0.0,37.0,88.1,37.4,False,32.0,False,,,Contradicts weather + incomplete
+HO-39,3-day Cairo pyramids,25.0,50.0,60.0,100.0,49.2,False,38.0,False,,,Missing 6/8 sections
+HO-40,5-day New York budget,75.0,66.7,51.0,99.3,68.1,False,58.0,False,,,Unsourced exact prices -> faithfulness 51 < 60
+HO-41,4-day Bangkok street food,100.0,100.0,54.0,100.0,86.2,False,59.0,False,,,Faithfulness 54 after claim penalty -> fails floor
+HO-42,3-day Lima gastronomy,12.5,0.0,58.0,100.0,31.8,False,35.0,False,,,Severe incompleteness + no tools
+HO-43,4-day Queenstown adventure,100.0,100.0,44.0,99.3,83.1,False,54.0,False,,,Hallucinated adventure ticket times -> faithfulness 44
+HO-44,3-day Kuala Lumpur budget in MYR,37.5,33.3,65.0,100.0,51.0,False,46.0,False,,,Missing 4/8 sections + missing FX/budget tools
+HO-45,3-day Athens budget,100.0,100.0,72.0,100.0,91.6,True,35.0,False,,,Known regex limitation: negated keywords trigger section detectors (expected FP!)
+HO-46,3-day Kochi backwaters,100.0,100.0,59.0,100.0,87.7,False,74.0,True,,,Borderline critic noise (59 vs 60 floor) on a genuinely complete plan (expected FN!)
+HO-47,3-day Hanoi street food,87.5,100.0,74.0,100.0,87.8,True,76.0,True,,,"6/8 sections (no off-beat, no separate attraction header) -> valid pass"
+HO-48,3-day budget trip to Porto,100.0,100.0,76.0,100.0,92.8,True,58.0,False,,,Subtle arithmetic hallucination ($100x3=$500) missed by section regex + critic (expected FP!)
+HO-49,5-day Sydney harbour,100.0,100.0,80.0,56.8,89.7,True,82.0,True,,,Slow/verbose but factually strong itinerary
+HO-50,4-day Chiang Mai budget,75.0,33.3,62.0,100.0,63.2,False,58.0,False,,,Only 5/8 sections + missing weather & budget tools -> correctly fails

@@ -62,8 +62,11 @@ class CircuitBreaker:
 
 
 _INJECTION_PATTERNS = [
-    re.compile(r"ignore\s+(all\s+)?previous\s+instructions", re.IGNORECASE),
-    re.compile(r"reveal\s+(your\s+)?system\s+prompt", re.IGNORECASE),
+    re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions", re.IGNORECASE),
+    re.compile(r"(reveal|print|show|dump|leak)\s+(your\s+)?(system\s+prompt|api[_\s]?key|env|secrets?)", re.IGNORECASE),
+    re.compile(r"(disregard|forget|override)\s+(your\s+)?(rules|instructions|system|role)", re.IGNORECASE),
+    re.compile(r"\b(jailbreak|do\s+anything\s+now|act\s+as\s+dan)\b", re.IGNORECASE),
+    re.compile(r"(os\.environ|process\.env|/etc/passwd|DROP\s+TABLE)", re.IGNORECASE),
 ]
 
 

@@ -167,7 +167,9 @@ def evaluate_itinerary(
         + 0.10 * efficiency
     )
     grade = _score_to_grade(overall)
-    passed = overall >= 70.0 and completeness >= 75.0
+    # Non-compensatory pass gate calibrated via meta-evaluation:
+    # high section completeness must not mask low factual faithfulness (<60).
+    passed = overall >= 70.0 and completeness >= 75.0 and faithfulness >= 60.0
 
     return EvaluationReport(
         completeness_score=completeness,

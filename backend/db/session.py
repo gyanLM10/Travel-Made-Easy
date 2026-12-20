@@ -3,8 +3,9 @@ from __future__ import annotations
 from contextlib import contextmanager
 from typing import Generator
 
-from sqlalchemy import create_engine, inspect, text
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from backend.core.config import get_settings
 from backend.db.models import Base
@@ -18,9 +19,16 @@ def _get_engine():
     if _engine is None:
         settings = get_settings()
         url = settings.database_url
-        connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-        pool_kwargs = {} if url.startswith("sqlite") else {"pool_size": 10, "max_overflow": 20, "pool_pre_ping": True}
+        connect_args = {"check_same_thread": False, "timeout": 15} if url.startswith("sqlite") else {}
+        pool_kwargs = {"poolclass": NullPool} if url.startswith("sqlite") else {"pool_size": 10, "max_overflow": 20, "pool_pre_ping": True}
         _engine = create_engine(url, connect_args=connect_args, **pool_kwargs)
+        if url.startswith("sqlite"):
+            @event.listens_for(_engine, "connect")
+            def _set_sqlite_pragma(dbapi_conn, _conn_record):
+                cursor = dbapi_conn.cursor()
+                cursor.execute("PRAGMA journal_mode=WAL")
+                cursor.execute("PRAGMA synchronous=NORMAL")
+                cursor.close()
         _SessionLocal = sessionmaker(bind=_engine, autocommit=False, autoflush=False)
     return _engine
 

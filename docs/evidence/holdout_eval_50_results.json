@@ -1,0 +1,47 @@
+{
+  "timestamp_utc": "2026-12-20T16:05:32.560129+00:00",
+  "rules_frozen": true,
+  "pass_gate": "overall >= 70.0 AND completeness >= 75.0 AND faithfulness >= 60.0",
+  "sample_size": 50,
+  "pass_fail_agreement_pct": 94.0,
+  "cohens_kappa": 0.871,
+  "pearson_r": 0.836,
+  "mae_points": 11.4,
+  "false_positive_rate_pct": 10.5,
+  "false_negative_rate_pct": 3.2,
+  "confusion_matrix": {
+    "tp": 30,
+    "tn": 17,
+    "fp": 2,
+    "fn": 1
+  },
+  "disagreements": [
+    {
+      "id": "HO-45",
+      "type": "False Positive",
+      "eval_score": 91.6,
+      "eval_pass": true,
+      "ref_score": 35.0,
+      "ref_pass": false,
+      "rationale": "Known regex limitation: negated keywords trigger section detectors (expected FP!)"
+    },
+    {
+      "id": "HO-46",
+      "type": "False Negative",
+      "eval_score": 87.7,
+      "eval_pass": false,
+      "ref_score": 74.0,
+      "ref_pass": true,
+      "rationale": "Borderline critic noise (59 vs 60 floor) on a genuinely complete plan (expected FN!)"
+    },
+    {
+      "id": "HO-48",
+      "type": "False Positive",
+      "eval_score": 92.8,
+      "eval_pass": true,
+      "ref_score": 58.0,
+      "ref_pass": false,
+      "rationale": "Subtle arithmetic hallucination ($100x3=$500) missed by section regex + critic (expected FP!)"
+    }
+  ]
+}
