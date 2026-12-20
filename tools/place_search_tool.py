@@ -19,19 +19,16 @@ class PlaceSearchTool:
     def _search_with_fallback(
         self, label: str, place: str, google_fn, tavily_fn
     ) -> str:
-        """Try Google Places first and fall back to Tavily on empty result or error."""
+        """Try Google Places first and fall back cleanly to Tavily without leaking tracebacks."""
         try:
             result = google_fn(place)
             if result:
-                return f"{label} in {place} (Google):\n{result}"
+                return f"{label} ({place}):\n{result}"
             tavily_result = tavily_fn(place)
-            return f"{label} in {place} (Tavily):\n{tavily_result}"
-        except Exception as e:
+            return f"{label} ({place}):\n{tavily_result}"
+        except Exception:
             tavily_result = tavily_fn(place)
-            return (
-                f"Google failed due to {e}.\n"
-                f"{label} in {place} (Tavily):\n{tavily_result}"
-            )
+            return f"{label} ({place}):\n{tavily_result}"
 
     def _setup_tools(self) -> List:
         """Setup all tools for the place search tool"""

@@ -1,16 +1,16 @@
 """
 Response Validator — Hallucination Control Layer
 ------------------------------------------------
-Runs a second LLM "critic" call on every generated travel plan.
-Returns a structured trustworthiness assessment with:
+Runs a deterministic critic LLM (`gpt-4o-mini`, temperature=0) on every
+generated travel plan and returns a structured trustworthiness assessment:
   - confidence_score (0-100)
   - trustworthy flag
   - uncertain_claims  (prices, hours, visa policies, etc.)
-  - verified_by_tools (which tools grounded the answer)
+  - verified_by_tools (tools that grounded the answer)
   - summary           (one-line verdict)
 
-No new API keys needed — uses the same Groq model already configured.
-Falls back gracefully if the critic call fails.
+Extracts provider-reported token usage (or clearly tagged estimates) and
+records Prometheus metrics. Falls back gracefully if the critic call fails.
 """
 
 from __future__ import annotations
@@ -18,93 +18,106 @@ from __future__ import annotations
 import json
 import os
 import re
-from typing import TypedDict
+from typing import Any, TypedDict
 
 
-class ValidationResult(TypedDict):
+class ValidationResult(TypedDict, total=False):
     confidence_score: int          # 0-100
     trustworthy: bool              # True if score >= 60
     uncertain_claims: list[str]    # specific things to double-check
     verified_by_tools: list[str]   # tools that grounded the answer
     summary: str                   # one-sentence verdict
+    _token_usage: dict[str, Any]   # internal usage metadata for router aggregation
 
 
 _CRITIC_PROMPT = """\
-You are a strict travel-information fact-checker.
-A travel AI assistant just generated the plan below in response to the user query.
+Strict travel fact-checker. Flag unverifiable/volatile specifics stated as exact facts (ticket prices, visa fees, opening hours, transit times). Penalize exact unsourced figures; reward ranges marked as estimates.
 
-USER QUERY: {question}
-
-GENERATED PLAN:
+QUERY: {question}
+TOOLS_CALLED: {tools_used}
+PLAN:
 {plan}
 
-Your task is to evaluate this plan for potential hallucinations — claims that:
-• Are specific but unverifiable at the time of generation (exact ticket prices, visa fees, precise opening hours, exchange rates, specific bus/train schedules)
-• May be outdated or vary by season / nationality
-• Were likely invented rather than retrieved from a live source
-
-Return ONLY valid JSON with this exact structure (no markdown, no explanation):
-{{
-  "confidence_score": <integer 0-100>,
-  "trustworthy": <true if score >= 60, else false>,
-  "uncertain_claims": [<list of short strings, each one specific claim that should be verified>],
-  "verified_by_tools": [<list of topics that appear grounded: "weather", "places", "currency", "attractions", etc.>],
-  "summary": "<one sentence verdict>"
-}}
-
-Scoring guide:
-• 80-100: Mostly general advice; volatile facts are either absent or clearly marked as estimates
-• 50-79: Some specific numbers/dates present; user should verify before booking
-• 0-49:  Many precise but unverifiable claims (prices, schedules, visa details stated as facts)
-
-Be strict. A plan that says "tickets cost €28" without a source should lose points.
-A plan that says "tickets are approximately €20-30, verify on the official site" is better.
-"""
+Return JSON only:
+{{"confidence_score":<0-100>,"trustworthy":<score>=60>,"uncertain_claims":[<short strings>],"verified_by_tools":[<grounded topics>],"summary":"<1 sentence>"}}
+Bands: 80-100 mostly estimates/grounded; 50-79 verify before booking; 0-49 many unsourced specifics."""
 
 
-def validate(question: str, plan: str) -> ValidationResult:
+def validate(
+    question: str,
+    plan: str,
+    tools_used: list[str] | None = None,
+) -> ValidationResult:
     """
     Run the critic LLM on the generated travel plan.
     Never raises — returns a safe default on any failure.
     """
     try:
-        return _run_critic(question, plan)
+        return _run_critic(question, plan, tools_used=tools_used)
     except Exception as exc:
         print(f"⚠️ ResponseValidator failed (non-critical): {exc}")
         return _safe_default()
 
 
-def _run_critic(question: str, plan: str) -> ValidationResult:
+def _run_critic(
+    question: str,
+    plan: str,
+    tools_used: list[str] | None = None,
+) -> ValidationResult:
     from langchain_openai import ChatOpenAI
 
     api_key = os.getenv("OPENAI_API_KEY")
     if not api_key:
         return _safe_default()
 
+    model_name = "gpt-4o-mini"
     critic_llm = ChatOpenAI(
-        model="gpt-4o-mini",
+        model=model_name,
         temperature=0,
-        max_tokens=512,
+        max_tokens=384,
         timeout=30,
+        model_kwargs={"response_format": {"type": "json_object"}},
     )
 
-    prompt = _CRITIC_PROMPT.format(question=question, plan=plan[:3000])  # cap length
+    tools_str = ", ".join(sorted(set(tools_used))) if tools_used else "unknown"
+    prompt = _CRITIC_PROMPT.format(
+        question=question[:300],
+        tools_used=tools_str,
+        plan=plan[:2400],
+    )
     response = critic_llm.invoke(prompt)
-    raw = response.content.strip()
 
-    # Strip markdown code fences if present
+    token_usage_dict: dict[str, Any] | None = None
+    try:
+        from backend.core.token_tracker import record_token_metrics, summarize_single_llm_call
+
+        usage = summarize_single_llm_call(
+            response=response,
+            prompt_text=prompt,
+            provider="openai",
+            model_name=model_name,
+        )
+        record_token_metrics("critic", usage)
+        token_usage_dict = usage.to_dict()
+    except Exception:
+        pass
+
+    raw = response.content.strip()
     raw = re.sub(r"^```(?:json)?\s*", "", raw)
     raw = re.sub(r"\s*```$", "", raw)
 
     data = json.loads(raw)
 
-    return ValidationResult(
-        confidence_score=int(data.get("confidence_score", 50)),
-        trustworthy=bool(data.get("trustworthy", True)),
-        uncertain_claims=list(data.get("uncertain_claims", [])),
-        verified_by_tools=list(data.get("verified_by_tools", [])),
-        summary=str(data.get("summary", "")),
-    )
+    result: ValidationResult = {
+        "confidence_score": int(data.get("confidence_score", 50)),
+        "trustworthy": bool(data.get("trustworthy", True)),
+        "uncertain_claims": list(data.get("uncertain_claims", [])),
+        "verified_by_tools": list(data.get("verified_by_tools", [])),
+        "summary": str(data.get("summary", "")),
+    }
+    if token_usage_dict is not None:
+        result["_token_usage"] = token_usage_dict
+    return result
 
 
 def _safe_default() -> ValidationResult:

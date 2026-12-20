@@ -24,6 +24,11 @@ async def handle_analytics_event(event: EventEnvelope) -> None:
                 cache_hit=bool(p.get("cache_hit", False)),
                 latency_ms=p.get("latency_ms"),
                 confidence_score=p.get("confidence_score"),
+                input_tokens=p.get("input_tokens"),
+                output_tokens=p.get("output_tokens"),
+                total_tokens=p.get("total_tokens"),
+                estimated_cost_usd=p.get("estimated_cost_usd"),
+                usage_source=p.get("usage_source"),
             )
         )
 

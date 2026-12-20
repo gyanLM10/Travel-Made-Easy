@@ -1,6 +1,8 @@
 from langchain_tavily import TavilySearch
 from langchain_google_community import GooglePlacesTool, GooglePlacesAPIWrapper
 
+from utils.context_compactor import compact_google_places, compact_tavily_result
+
 
 # -----------------------------
 # Google Places
@@ -11,24 +13,20 @@ class GooglePlaceSearchTool:
         self.places_tool = GooglePlacesTool(api_wrapper=self.places_wrapper)
 
     def attractions(self, place: str) -> str:
-        return self.places_tool.run(
-            f"Top tourist attractions in {place}. Return short bullet points only."
-        )
+        raw = self.places_tool.run(f"Top tourist attractions in {place}")
+        return compact_google_places(raw)
 
     def restaurants(self, place: str) -> str:
-        return self.places_tool.run(
-            f"Top restaurants and eateries in {place}. Return short bullet points only."
-        )
+        raw = self.places_tool.run(f"Top restaurants and eateries in {place}")
+        return compact_google_places(raw)
 
     def activities(self, place: str) -> str:
-        return self.places_tool.run(
-            f"Popular activities in {place}. Return short bullet points only."
-        )
+        raw = self.places_tool.run(f"Popular activities in {place}")
+        return compact_google_places(raw)
 
     def transportation(self, place: str) -> str:
-        return self.places_tool.run(
-            f"Modes of local transportation in {place}. Return concise list."
-        )
+        raw = self.places_tool.run(f"Local transportation in {place}")
+        return compact_google_places(raw)
 
     # Aliases used by place_search_tool.py
     def google_search_attractions(self, place: str) -> str:
@@ -49,21 +47,12 @@ class GooglePlaceSearchTool:
 # -----------------------------
 class TavilyPlaceSearchTool:
     def __init__(self):
-        self.tool = TavilySearch(topic="general", include_answer="basic")
+        self.tool = TavilySearch(topic="general", include_answer="basic", max_results=3)
 
     def _query(self, query: str) -> str:
-        """
-        Internal helper that always returns a SHORT string.
-        Compatible with LangChain AIMessage output.
-        """
+        """Return a compact, factual summary stripped of URLs and raw dict metadata."""
         result = self.tool.invoke({"query": query})
-
-        # LangChain returns AIMessage
-        if hasattr(result, "content"):
-            return result.content[:1500]
-
-        # Fallback safety (should rarely happen)
-        return str(result)[:1500]
+        return compact_tavily_result(result)
 
     def attractions(self, place: str) -> str:
         return self._query(f"Top tourist attractions in {place}")
@@ -76,5 +65,3 @@ class TavilyPlaceSearchTool:
 
     def transportation(self, place: str) -> str:
         return self._query(f"Local transportation options in {place}")
-
-

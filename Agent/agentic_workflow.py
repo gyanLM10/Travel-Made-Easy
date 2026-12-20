@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from utils.model_loader import ModelLoader
+from utils.context_compactor import compact_message_history
 from prompt_library.prompt import SYSTEM_PROMPT  # Updated import path for prompt consistency
 from langgraph.graph import StateGraph, MessagesState, END, START
 from langgraph.prebuilt import ToolNode, tools_condition
@@ -46,7 +47,7 @@ class GraphBuilder:
 
     def agent_function(self, state: MessagesState):
         """The main function for the AI agent in the graph."""
-        user_messages = state["messages"]
+        user_messages = compact_message_history(list(state["messages"]))
         # Ensure the system prompt is always prepended for every query
         full_prompt = [self.system_prompt] + user_messages
         response = self.llm_with_tools.invoke(full_prompt)

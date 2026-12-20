@@ -3,7 +3,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from typing import Generator
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from backend.core.config import get_settings
@@ -41,6 +41,28 @@ def reset_engine(database_url: str | None = None) -> None:
 def init_db() -> None:
     engine = _get_engine()
     Base.metadata.create_all(bind=engine)
+    _ensure_usage_analytics_columns(engine)
+
+
+def _ensure_usage_analytics_columns(engine) -> None:
+    """Idempotently add token/cost columns to existing usage_analytics tables (Postgres & SQLite)."""
+    inspector = inspect(engine)
+    if "usage_analytics" not in inspector.get_table_names():
+        return
+    existing = {col["name"] for col in inspector.get_columns("usage_analytics")}
+    new_cols = {
+        "input_tokens": "INTEGER",
+        "output_tokens": "INTEGER",
+        "total_tokens": "INTEGER",
+        "estimated_cost_usd": "FLOAT",
+        "usage_source": "VARCHAR(16)",
+    }
+    missing = {name: ddl for name, ddl in new_cols.items() if name not in existing}
+    if not missing:
+        return
+    with engine.begin() as conn:
+        for col_name, col_type in missing.items():
+            conn.execute(text(f"ALTER TABLE usage_analytics ADD COLUMN {col_name} {col_type}"))
 
 
 @contextmanager

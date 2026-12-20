@@ -111,6 +111,7 @@ async def handle_trip_request(event: EventEnvelope) -> None:
         )
 
         # Publish usage analytics event
+        token_usage = result.get("token_usage") or {}
         await bus.publish(
             settings.kafka_topic_analytics,
             EventEnvelope(
@@ -123,6 +124,11 @@ async def handle_trip_request(event: EventEnvelope) -> None:
                     "cache_hit": cache_hit,
                     "latency_ms": latency_ms,
                     "confidence_score": score,
+                    "input_tokens": 0 if cache_hit else token_usage.get("input_tokens"),
+                    "output_tokens": 0 if cache_hit else token_usage.get("output_tokens"),
+                    "total_tokens": 0 if cache_hit else token_usage.get("total_tokens"),
+                    "estimated_cost_usd": 0.0 if cache_hit else token_usage.get("estimated_cost_usd"),
+                    "usage_source": "cache" if cache_hit else token_usage.get("usage_source"),
                 },
             ),
             key=trip_id,
