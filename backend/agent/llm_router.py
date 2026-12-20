@@ -5,6 +5,7 @@ import time
 from typing import Any, Callable
 
 from backend.core.config import get_settings
+from backend.core.evaluator import evaluate_itinerary, record_evaluation_metrics
 from backend.core.logging import get_logger
 from backend.core.metrics import metrics
 from backend.core.resilience import CircuitBreaker
@@ -125,6 +126,17 @@ class LLMRouter:
                 )
 
                 latency_ms = round((time.perf_counter() - started) * 1000, 2)
+                eval_report = evaluate_itinerary(
+                    query=question,
+                    plan=plan,
+                    validation=validation,
+                    tools_used=planner_usage.tool_calls,
+                    total_tokens=combined_usage.total_tokens,
+                    latency_ms=latency_ms,
+                )
+                record_evaluation_metrics(eval_report, provider=provider)
+                validation["evaluation"] = eval_report.to_dict()
+
                 metrics.inc("tme_plans_generated_total", provider=provider, status="success")
                 metrics.observe("tme_plan_latency_seconds", latency_ms / 1000.0, provider=provider)
                 if idx > 0:
@@ -133,6 +145,7 @@ class LLMRouter:
                 return {
                     "plan": plan,
                     "validation": validation,
+                    "evaluation": eval_report.to_dict(),
                     "provider_used": provider,
                     "latency_ms": latency_ms,
                     "token_usage": combined_usage.to_dict(),
