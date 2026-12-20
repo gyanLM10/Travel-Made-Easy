@@ -5,6 +5,15 @@ import os
 import httpx
 import streamlit as st
 
+# Must be the very first Streamlit command
+st.set_page_config(
+    page_title="🌍 Travel Made Easy",
+    page_icon="🌍",
+    layout="centered",
+    initial_sidebar_state="expanded",
+)
+
+
 def _get_backend_api_url() -> str:
     url = os.getenv("BACKEND_API_URL", "")
     if not url:
@@ -22,19 +31,23 @@ BACKEND_API_URL = _get_backend_api_url()
 
 def submit_and_stream_via_api(question: str, user_id: str, force_refresh: bool = False) -> dict:
     """Submit trip to FastAPI (202 Accepted) and stream progress over SSE."""
-    with httpx.Client(timeout=120.0) as client:
-        resp = client.post(
-            f"{BACKEND_API_URL}/api/v1/trips",
-            json={"query": question, "user_id": user_id, "force_refresh": force_refresh},
-        )
-        if resp.status_code == 429:
-            retry_after = resp.headers.get("Retry-After", "60")
-            raise RuntimeError(f"Rate limit exceeded. Try again in {retry_after}s.")
-        resp.raise_for_status()
-        trip = resp.json()
-        trip_id = trip["id"]
+    with httpx.Client(timeout=180.0) as client:
+        with st.status("🚀 Connecting to backend & queueing trip...", expanded=True) as status_box:
+            resp = client.post(
+                f"{BACKEND_API_URL}/api/v1/trips",
+                json={"query": question, "user_id": user_id, "force_refresh": force_refresh},
+            )
+            if resp.status_code == 429:
+                retry_after = resp.headers.get("Retry-After", "60")
+                raise RuntimeError(f"Rate limit exceeded. Try again in {retry_after}s.")
+            resp.raise_for_status()
+            trip = resp.json()
+            trip_id = trip["id"]
 
-        with st.status(f"Trip queued (`{trip_id[:8]}`) — streaming live progress...", expanded=True) as status_box:
+            status_box.update(
+                label=f"Trip queued (`{trip_id[:8]}`) — streaming live progress...",
+                state="running",
+            )
             with client.stream("GET", f"{BACKEND_API_URL}/api/v1/trips/{trip_id}/stream") as stream:
                 for line in stream.iter_lines():
                     if not line or not line.startswith("data:"):
@@ -44,10 +57,10 @@ def submit_and_stream_via_api(question: str, user_id: str, force_refresh: bool =
                     msg = event.get("message", stage)
                     st.write(f"**[{stage.upper()}]** {msg}")
                     if stage == "completed":
-                        status_box.update(label="Travel plan ready!", state="complete", expanded=False)
+                        status_box.update(label="✅ Travel plan ready!", state="complete", expanded=False)
                         break
                     if stage == "failed":
-                        status_box.update(label="Trip planning failed", state="error")
+                        status_box.update(label="❌ Trip planning failed", state="error")
                         break
 
         final_resp = client.get(f"{BACKEND_API_URL}/api/v1/trips/{trip_id}")
@@ -56,7 +69,7 @@ def submit_and_stream_via_api(question: str, user_id: str, force_refresh: bool =
 
 
 def get_travel_plan_local(question: str) -> dict:
-    """Local fallback when BACKEND_API_URL is not configured (e.g. Streamlit Cloud)."""
+    """Local fallback when BACKEND_API_URL is not configured."""
     try:
         from travel_agent import get_travel_plan
         from utils.response_validator import validate
@@ -90,7 +103,7 @@ def get_travel_plan_local(question: str) -> dict:
 
 def transcribe_audio(uploaded_file) -> str:
     if BACKEND_API_URL:
-        with httpx.Client(timeout=60.0) as client:
+        with httpx.Client(timeout=90.0) as client:
             resp = client.post(
                 f"{BACKEND_API_URL}/api/v1/transcribe",
                 files={"file": (uploaded_file.name, uploaded_file.getvalue())},
@@ -127,14 +140,17 @@ def render_plan(trip_data: dict, source_label: str = "") -> None:
     if BACKEND_API_URL and trip_id:
         c1, c2 = st.columns(2)
         with c1:
-            ics_resp = httpx.get(f"{BACKEND_API_URL}/api/v1/trips/{trip_id}/export/ics", timeout=15.0)
-            if ics_resp.status_code == 200:
-                st.download_button(
-                    label="📅 Download Calendar (.ics)",
-                    data=ics_resp.content,
-                    file_name=f"trip-{trip_id[:8]}.ics",
-                    mime="text/calendar",
-                )
+            try:
+                ics_resp = httpx.get(f"{BACKEND_API_URL}/api/v1/trips/{trip_id}/export/ics", timeout=10.0)
+                if ics_resp.status_code == 200:
+                    st.download_button(
+                        label="📅 Download Calendar (.ics)",
+                        data=ics_resp.content,
+                        file_name=f"trip-{trip_id[:8]}.ics",
+                        mime="text/calendar",
+                    )
+            except Exception:
+                pass
         with c2:
             if trip_data.get("share_slug"):
                 st.code(f"{BACKEND_API_URL}/api/v1/share/{trip_data['share_slug']}", language=None)
@@ -173,14 +189,7 @@ def render_plan(trip_data: dict, source_label: str = "") -> None:
                 st.caption("No live-tool grounding detected.")
 
 
-# ── Page Config & Sidebar ─────────────────────────────────────────────────────
-
-st.set_page_config(
-    page_title="🌍 Travel Made Easy",
-    page_icon="🌍",
-    layout="centered",
-    initial_sidebar_state="expanded",
-)
+# ── Sidebar (Zero Blocking Network Calls on Page Load) ────────────────────────
 
 with st.sidebar:
     st.header("⚙️ System & Alerts")
@@ -206,7 +215,7 @@ with st.sidebar:
                             "enable_webhook": enable_webhook,
                             "enable_in_app": True,
                         },
-                        timeout=10.0,
+                        timeout=15.0,
                     ).raise_for_status()
                     st.success("Preferences saved!")
                 except Exception as exc:
@@ -220,7 +229,7 @@ with st.sidebar:
                     httpx.post(
                         f"{BACKEND_API_URL}/api/v1/watches",
                         json={"user_id": user_id, "watch_type": "weather", "target_city": city},
-                        timeout=10.0,
+                        timeout=15.0,
                     ).raise_for_status()
                     st.success(f"Watching severe weather for {city}!")
             else:
@@ -238,19 +247,24 @@ with st.sidebar:
                             "to_currency": to_ccy,
                             "target_rate": target_rate,
                         },
-                        timeout=10.0,
+                        timeout=15.0,
                     ).raise_for_status()
                     st.success(f"Watching {from_ccy}->{to_ccy} >= {target_rate}!")
 
         with st.expander("📜 Recent Trips"):
-            try:
-                hist = httpx.get(
-                    f"{BACKEND_API_URL}/api/v1/trips", params={"user_id": user_id, "limit": 5}, timeout=5.0
-                ).json()
-                for item in hist:
-                    st.markdown(f"- `{item['status']}` {item['query'][:45]}...")
-            except Exception:
-                st.caption("History unavailable.")
+            if st.button("Load Recent Trips"):
+                try:
+                    hist = httpx.get(
+                        f"{BACKEND_API_URL}/api/v1/trips",
+                        params={"user_id": user_id, "limit": 5},
+                        timeout=15.0,
+                    ).json()
+                    if not hist:
+                        st.caption("No trips yet for this user.")
+                    for item in hist:
+                        st.markdown(f"- `{item['status']}` {item['query'][:45]}...")
+                except Exception:
+                    st.caption("History unavailable (backend may be waking up).")
 
 
 # ── Main UI ───────────────────────────────────────────────────────────────────

@@ -30,7 +30,7 @@ from backend.core.logging import correlation_id_ctx, get_logger, setup_logging
 from backend.core.metrics import metrics
 from backend.core.resilience import sanitize_travel_query
 from backend.db.models import NotificationLog, NotificationPreference, Trip, TripWatch
-from backend.db.session import get_db, init_db
+from backend.db.session import get_db, get_db_session, init_db
 from backend.events.kafka_bus import get_event_bus
 from backend.events.schemas import EventEnvelope
 from backend.services.exporters import generate_ics_calendar
@@ -314,10 +314,29 @@ async def stream_trip_progress(trip_id: str, db: Session = Depends(get_db)):
             return
 
         channel = f"trip:progress:{trip_id}"
-        async for msg in cache.subscribe(channel):
-            yield f"data: {json.dumps(msg)}\n\n"
-            if msg.get("stage") in ("completed", "failed"):
-                break
+        sub_iter = cache.subscribe(channel).__aiter__()
+        try:
+            while True:
+                try:
+                    msg = await asyncio.wait_for(sub_iter.__anext__(), timeout=2.0)
+                    yield f"data: {json.dumps(msg)}\n\n"
+                    if msg.get("stage") in ("completed", "failed"):
+                        break
+                except asyncio.TimeoutError:
+                    # Fallback DB check prevents missed Pub/Sub race on fast cache hits
+                    with get_db_session() as poll_db:
+                        latest = poll_db.get(Trip, trip_id)
+                        if latest and latest.status in ("COMPLETED", "FAILED"):
+                            terminal = {
+                                "trip_id": latest.id,
+                                "stage": latest.status.lower(),
+                                "message": "Your travel plan is ready!" if latest.status == "COMPLETED" else (latest.error_message or "Failed"),
+                                "confidence_score": latest.confidence_score,
+                            }
+                            yield f"data: {json.dumps(terminal)}\n\n"
+                            break
+        finally:
+            await sub_iter.aclose()
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
 
